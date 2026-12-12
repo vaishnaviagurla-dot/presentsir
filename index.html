@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PresentSir | AttendAlert</title>
+<link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="enhance.css">
+</head>
+<body>
+<div id="loginView" class="login-shell">
+  <div class="login-art"><div class="brand"><span class="brand-mark">P</span> PresentSir</div><div class="art-copy"><p class="eyebrow">SMART ATTENDANCE • SMARTER OUTCOMES</p><h1>Every class counts.<br><span>Every student matters.</span></h1><p>Spot attendance risks early, support students proactively, and keep your department on track.</p><div class="art-stats"><div><b>75%</b><small>Attendance target</small></div><div><b>Live</b><small>Risk monitoring</small></div><div><b>Smart</b><small>Recovery planner</small></div></div></div></div>
+  <div class="login-panel"><div class="login-card"><div class="mobile-brand brand"><span class="brand-mark">P</span> PresentSir</div><p class="eyebrow">WELCOME BACK</p><h2>Sign in to AttendAlert</h2><p class="muted">Pick a demo role below, or type your own credentials.</p>
+  <div class="role-pick" id="rolePick"><button type="button" data-email="mentor@attendalert.demo" class="on">Mentor</button><button type="button" data-email="admin@attendalert.demo">Admin</button><button type="button" data-email="aarav@attendalert.demo">Student</button></div>
+  <form id="loginForm"><label>Email address<input id="email" type="email" required value="mentor@attendalert.demo" placeholder="you@college.edu" autocomplete="username"></label><label>Password<div class="pw-wrap"><input id="password" type="password" required value="Attend@123" placeholder="Enter password" autocomplete="current-password"><button type="button" id="pwToggle" class="pw-eye" aria-label="Show password">👁</button></div></label><button class="btn primary full" type="submit" id="loginBtn">Sign in <span>→</span></button><p id="loginError" class="error" role="alert"></p></form>
+  <div class="demo-box"><b>Demo password for all accounts</b><small>Attend@123</small></div>
+  </div></div>
+</div>
+
+<div id="appView" class="app-shell hidden">
+ <aside class="sidebar"><div class="brand"><span class="brand-mark">P</span> PresentSir</div><div class="side-caption">WORKSPACE</div><nav>
+ <button class="nav-item active" data-page="overview"><span>▦</span> Overview</button>
+ <button class="nav-item" data-page="students"><span>♙</span> Students</button>
+ <button class="nav-item mentor-only" data-page="attendance"><span>✓</span> Mark attendance</button>
+ <button class="nav-item mentor-only" data-page="analytics"><span>▥</span> Analytics</button>
+ <button class="nav-item mentor-only" data-page="interventions"><span>✦</span> Interventions <i id="navBadge" class="nav-badge hidden">0</i></button>
+ <button class="nav-item mentor-only" data-page="emails"><span>✉</span> Email alerts</button>
+ <button class="nav-item mentor-only" data-page="import"><span>⤒</span> Import CSV</button>
+ </nav><div class="sidebar-bottom"><div class="help-card"><span class="help-icon">✦</span><b>Need a hand?</b><small>Track early. Act early. Help every student succeed.</small><small class="kbd-hint"><kbd>/</kbd> search · <kbd>G</kbd> then <kbd>O S M A I</kbd> to jump</small></div><button id="logoutBtn" class="logout">↪ &nbsp; Sign out</button></div></aside>
+ <main class="main"><header class="topbar"><div><span class="crumb">Workspace</span><span class="crumb-sep">/</span><b id="pageName">Overview</b></div><div class="user-area"><button id="themeBtn" class="icon-btn" aria-label="Toggle dark mode" title="Toggle dark mode">🌙</button><span class="status-dot"></span><span id="userName">Faculty Mentor</span><span id="userRole" class="role-pill">MENTOR</span><div class="avatar" id="avatar">FM</div></div></header>
+ <div class="content">
+
+  <section id="page-overview" class="page">
+   <div class="page-heading"><div><p class="eyebrow">YOUR ATTENDANCE COMMAND CENTER</p><h1 id="welcomeTitle">Welcome 👋</h1><p class="muted">Here’s what’s happening across your students today.</p></div><div class="date-chip" id="todayDate"></div></div>
+   <div id="banner" class="banner hidden"></div>
+   <div class="stat-grid">
+    <article class="stat-card"><div class="stat-top"><span>Total students</span><span class="stat-icon purple">♙</span></div><strong id="totalStudents">—</strong><small>In your workspace</small></article>
+    <article class="stat-card"><div class="stat-top"><span>Average attendance</span><span class="stat-icon blue">▥</span></div><strong id="averageAttendance">—</strong><small>Across all records</small></article>
+    <article class="stat-card"><div class="stat-top"><span>At-risk students</span><span class="stat-icon amber">!</span></div><strong id="riskCount">—</strong><small>Warning + Critical (below 75%)</small></article>
+    <article class="stat-card"><div class="stat-top"><span>Critical students</span><span class="stat-icon red">⌁</span></div><strong id="criticalCount">—</strong><small>Below 65% attendance</small></article>
+   </div>
+   <div id="myPanel" class="panel student-only hidden"></div>
+   <div class="dashboard-grid"><article class="panel"><div class="panel-head"><div><h3>Attendance by subject</h3><p class="muted">Aggregated from saved attendance records</p></div><span class="live-label">● LIVE DATA</span></div><div id="subjectChart" class="bar-chart"></div></article>
+   <article class="panel"><div class="panel-head"><div><h3>Student health</h3><p class="muted">Attendance risk distribution</p></div></div><div class="donut-wrap"><div class="donut" id="riskDonut"><div><b id="safePercent">—</b><small>Safe</small></div></div><div class="legend"><span><i class="dot green"></i>Safe <b id="safeCount">0</b></span><span><i class="dot amber-dot"></i>Warning <b id="atRiskCount">0</b></span><span><i class="dot red-dot"></i>Critical <b id="criticalLegend">0</b></span></div></div></article></div>
+   <div class="dashboard-grid even">
+    <article class="panel"><div class="panel-head"><div><h3>Attendance trend</h3><p class="muted">Daily present rate, last 14 sessions</p></div></div><div id="trendChart"></div></article>
+    <article class="panel mentor-only"><div class="panel-head"><div><h3>Needs attention</h3><p class="muted">Lowest attendance first · with recovery plan</p></div></div><div id="alertList" class="alert-list"></div></article>
+    <article class="panel student-only hidden"><div class="panel-head"><div><h3>Recent activity</h3><p class="muted">Your latest records</p></div></div><div id="recentList" class="alert-list"></div></article>
+   </div>
+   <article class="panel table-panel mentor-only"><div class="panel-head"><div><h3>Students to watch</h3><p class="muted">Prioritize students who may need support</p></div><button class="text-btn" data-goto="students">View all students →</button></div><div class="table-wrap"><table><thead><tr><th>STUDENT</th><th>ROLL NO.</th><th>DEPARTMENT</th><th>ATTENDANCE</th><th>STATUS</th></tr></thead><tbody id="watchTable"></tbody></table></div></article>
+  </section>
+
+  <section id="page-students" class="page hidden">
+    <div class="page-heading"><div><p class="eyebrow">STUDENT DIRECTORY</p><h1>Students</h1><p class="muted">Click any row for a full profile, recovery plan and what-if simulator.</p></div><button id="exportBtn" class="btn ghost mentor-only">⤓ Export CSV</button></div>
+    <div class="panel"><div class="toolbar"><input id="studentSearch" class="search" placeholder="Search by name, roll number or department…  ( / )"><select id="riskFilter"><option value="all">All statuses</option><option>Safe</option><option>Warning</option><option>Critical</option></select><span id="studentCount" class="muted count"></span></div>
+    <div class="table-wrap"><table class="clickable"><thead><tr><th data-sort="name">STUDENT <i></i></th><th data-sort="roll_no">ROLL NO. <i></i></th><th data-sort="department">DEPARTMENT <i></i></th><th data-sort="year">YEAR <i></i></th><th data-sort="percentage">ATTENDANCE <i></i></th><th data-sort="risk">STATUS <i></i></th></tr></thead><tbody id="studentsTable"></tbody></table></div></div>
+  </section>
+
+  <section id="page-attendance" class="page hidden">
+    <div class="page-heading"><div><p class="eyebrow">DAILY CLASS RECORD</p><h1>Mark attendance</h1><p class="muted">Everyone starts as Present — just tap Absent or Late for exceptions. Late counts as attended. Re-saving a session corrects it — nothing is double counted.</p></div></div>
+    <div class="panel"><div class="roster-controls"><label>Subject<input id="attendanceSubject" list="subjectList" value="Data Structures" maxlength="60"><datalist id="subjectList"></datalist></label><label>Date<input id="attendanceDate" type="date"></label>
+    <div class="roster-actions"><button class="btn ghost" id="allPresent" type="button">All present</button><button class="btn ghost" id="allAbsent" type="button">All absent</button></div></div>
+    <div id="rosterSummary" class="roster-summary"></div><div id="roster" class="roster"></div>
+    <div class="roster-foot"><button class="btn primary" id="saveRoster" type="button">Save class attendance →</button><p id="attendanceMessage" class="form-message"></p></div></div>
+  </section>
+
+  <section id="page-analytics" class="page hidden">
+    <div class="page-heading"><div><p class="eyebrow">DATA-DRIVEN INSIGHTS</p><h1>Analytics & reports</h1><p class="muted">Department, year and subject performance calculated from the database.</p></div></div>
+    <div class="dashboard-grid"><article class="panel"><div class="panel-head"><h3>Department attendance</h3><span class="live-label">● DATABASE</span></div><div id="departmentChart" class="bar-chart"></div></article><article class="panel"><div class="panel-head"><h3>Subject performance</h3></div><div id="analyticsSubjects" class="analytics-list"></div></article></div>
+    <div class="dashboard-grid even"><article class="panel"><div class="panel-head"><h3>By year of study</h3></div><div id="yearChart" class="bar-chart"></div></article><article class="panel"><div class="panel-head"><h3>🏆 Top attendance</h3></div><div id="topList" class="alert-list"></div></article></div>
+  </section>
+
+  <section id="page-interventions" class="page hidden">
+    <div class="page-heading"><div><p class="eyebrow">MENTOR SUPPORT LOG</p><h1>Interventions</h1><p class="muted">Record follow-ups and track them from Open to Resolved.</p></div></div>
+    <div class="dashboard-grid"><article class="panel"><h3>New mentor note</h3><form id="interventionForm" class="stack-form"><label>Student<select id="interventionStudent" required></select></label><label>Follow-up note<textarea id="interventionNote" rows="4" required minlength="5" maxlength="500" placeholder="Describe the support plan or follow-up…"></textarea><small id="noteCount" class="muted">0 / 500</small></label><button class="btn primary" type="submit">Save intervention →</button><p id="interventionMessage" class="form-message"></p></form></article>
+    <article class="panel"><div class="panel-head"><h3>Recent interventions</h3><select id="intFilter" class="mini-select"><option value="all">All</option><option>Open</option><option>In Progress</option><option>Resolved</option></select></div><div id="interventionList" class="intervention-list"></div></article></div>
+  </section>
+
+  <section id="page-emails" class="page hidden">
+    <div class="page-heading"><div><p class="eyebrow">MENTOR NOTIFICATION HUB</p><h1>Email alerts</h1><p class="muted">Simulated emails to parents/students. Sent automatically when a student falls into Critical (&lt;65%), or manually from the Needs attention list.</p></div></div>
+    <div id="emailList" class="email-list"></div>
+  </section>
+
+  <section id="page-import" class="page hidden">
+    <div class="page-heading"><div><p class="eyebrow">BULK UPLOAD</p><h1>Import CSV</h1><p class="muted">Upload attendance logs / biometric dumps or a class roster. Existing sessions are never double counted.</p></div></div>
+    <div class="dashboard-grid"><article class="panel"><form id="importForm" class="stack-form">
+      <label>What are you importing?<select id="importType"><option value="attendance">Attendance log / biometric dump</option><option value="roster">Class roster (new students)</option></select></label>
+      <label>CSV file<input id="importFile" type="file" accept=".csv,text/csv"></label>
+      <label>…or paste CSV text<textarea id="importText" rows="7" placeholder="roll_no,subject,date,status"></textarea></label>
+      <div class="roster-actions" style="margin:0"><button class="btn primary" type="submit" id="importBtn">Import →</button><button class="btn ghost" type="button" id="sampleBtn">Download sample</button></div>
+    </form></article>
+    <article class="panel"><h3>Format guide</h3><p class="muted" id="importHelp"></p><div id="importResult" class="import-result"></div></article></div>
+  </section>
+ </div><footer>PresentSir AttendAlert <span>•</span> Academic attendance intelligence</footer></main>
+</div>
+
+<div id="modal" class="modal hidden" role="dialog" aria-modal="true"><div class="modal-card"><button class="modal-x" id="modalClose" aria-label="Close">✕</button><div id="modalBody"></div></div></div>
+<div id="toast" class="toast" role="status"></div>
+<script src="app.js"></script>
+</body></html>
